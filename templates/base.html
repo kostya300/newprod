@@ -2,11 +2,9 @@
 {% load static %}
 <html lang="ru">
 <head>
-
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>{% block title %}ВИКИ — Магазин техники{% endblock %}</title>
-    <!-- Блокирующий скрипт: применяем тему до загрузки стилей -->
 
     <script>
         const savedTheme = localStorage.getItem('theme') || 'light';
@@ -166,14 +164,8 @@
 <script>
     document.body.addEventListener('htmx:beforeRequest', function (evt) {
         const tokenInput = document.querySelector('[name="csrfmiddlewaretoken"]');
-        if (!tokenInput) {
-            console.error('❌ CSRF token input not found!');
-            return;
-        }
-        const token = tokenInput.value;
-        if (!evt.detail.headers['X-CSRFToken']) {
-            evt.detail.headers['X-CSRFToken'] = token;
-            console.log('✅ CSRF token added to HTMX request:', token.substring(0, 10) + '...');
+        if (tokenInput && tokenInput.value) {
+            evt.detail.headers['X-CSRFToken'] = tokenInput.value;
         }
     });
 </script>
@@ -215,14 +207,13 @@
             }
         });
 
-        // При клике вне — закрываем
+        
         document.addEventListener('click', (e) => {
             if (!dropdown.contains(e.target)) {
                 dropdown.classList.remove('open');
             }
         });
     });
-    // === Переключение темы ===
     themeToggle.addEventListener('click', () => {
         document.documentElement.classList.toggle('dark-theme');
         const isDark = document.documentElement.classList.contains('dark-theme');
@@ -284,26 +275,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://unpkg.com/htmx.org@1.9.10"></script>
 <script>
-    // Функция смены темы подсветки
     document.body.addEventListener('htmx:beforeRequest', function (evt) {
-        // Находим CSRF-токен
         const tokenInput = document.querySelector('[name="csrfmiddlewaretoken"]');
-        if (!tokenInput) {
-            console.error('❌ Не найден input с [name="csrfmiddlewaretoken"]');
-            return;
-        }
-        const token = tokenInput.value;
-        if (!token) {
-            console.error('❌ CSRF-токен пустой!');
-            return;
-        }
-
-        // ✅ Используем setRequestHeader — это работает всегда
-        try {
-            evt.detail.xhr.setRequestHeader('X-CSRFToken', token);
-            console.log('✅ CSRF токен добавлен в запрос:', token.substring(0, 10) + '...');
-        } catch (err) {
-            console.error('❌ Ошибка при установке заголовка:', err);
+        if (tokenInput && tokenInput.value) {
+            evt.detail.headers['X-CSRFToken'] = tokenInput.value;
         }
     });
 </script>
