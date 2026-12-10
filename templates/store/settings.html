@@ -59,6 +59,24 @@
             <button type="submit" name="save_profile" class="submit-btn">Сохранить изменения</button>
         </form>
     </section>
+
+    <!-- === Блок: Двухфакторная аутентификация === -->
+    <section class="two-fa-section">
+        <h2>Безопасность</h2>
+        <form method="post" class="two-fa-form-inline">
+            {% csrf_token %}
+            <div class="two-fa-info">
+                <div class="two-fa-icon">🔐</div>
+                <div class="two-fa-text">
+                    <h3>Двухфакторная аутентификация</h3>
+                    <p>Дополнительная защита аккаунта. При входе будет запрошен код из письма.</p>
+                </div>
+            </div>
+            <button type="submit" name="toggle_2fa" class="toggle-btn {{ 'active' if user.is_2fa_enabled else 'inactive' }}">
+                {{ 'ВЫКЛ' if user.is_2fa_enabled else 'ВКЛ' }}
+            </button>
+        </form>
+    </section>
 </div>
 
 <section class="profile-actions">

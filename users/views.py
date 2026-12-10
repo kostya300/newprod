@@ -14,7 +14,9 @@ from django.contrib.auth.views import LoginView
 from django.views.generic import FormView
 from django.contrib.auth import logout
 import logging
-from .models import EmailVerificationToken
+import random
+from datetime import timedelta
+from .models import EmailVerificationToken, TwoFACode, User
 from store.models import Order, Notification
 from django.views import generic
 from django.core.files.storage import default_storage
@@ -24,6 +26,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from .tasks import send_email_verification
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
@@ -107,13 +110,97 @@ class UserLoginView(View):
         form = LoginForm(data=request.POST)
         if form.is_valid():
             user = form.get_user()
+            # Сохраняем ID пользователя в сессии для 2FA
+            request.session['2fa_user_id'] = user.id
+            request.session['2fa_timestamp'] = timezone.now().timestamp()
+
+            # Если 2FA включена — перенаправляем на страницу верификации
+            if user.is_2fa_enabled:
+                # Генерируем 4-значный код
+                code = f"{random.randint(1000, 9999)}"
+                # Удаляем старые неистёкшие коды
+                TwoFACode.objects.filter(
+                    user=user,
+                    expires_at__gt=timezone.now()
+                ).delete()
+                # Создаём новый код (истекает через 5 минут)
+                TwoFACode.objects.create(
+                    user=user,
+                    code=code,
+                    expires_at=timezone.now() + timedelta(minutes=5)
+                )
+                # Отправляем код на email
+                send_mail(
+                    subject='Код подтверждения — ВИКИ',
+                    message=f'Ваш код подтверждения: {code}. Действует 5 минут.',
+                    from_email=None,
+                    recipient_list=[user.email],
+                    fail_silently=True,
+                )
+                return redirect('users:two_fa_verify')
+
+            # Если 2FA не включена — сразу входим
             login(request, user)
-            request.session.cycle_key()  # Новый sessionid после логина
+            request.session.cycle_key()
 
             messages.success(request, f"С возвращением, {user.username}!")
             return redirect(reverse('home'))
         else:
             return render(request, self.template_name, {'form': form})
+
+
+class TwoFAVerifyView(View):
+    """Страница ввода 2FA кода после логина."""
+    template_name = 'store/two_fa.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        # Проверяем, что пользователь прошёл первую стадию логина
+        user_id = request.session.get('2fa_user_id')
+        timestamp = request.session.get('2fa_timestamp')
+        if not user_id or not timestamp:
+            return redirect('users:login')
+        # Защита от повторного доступа — 10 минут
+        if timezone.now().timestamp() - timestamp > 600:
+            del request.session['2fa_user_id']
+            del request.session['2fa_timestamp']
+            return redirect('users:login')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request):
+        return render(request, self.template_name)
+
+    def post(self, request):
+        user_id = request.session.get('2fa_user_id')
+        code = request.POST.get('code', '').strip()
+
+        if not user_id or not code:
+            messages.error(request, 'Некорректный запрос.')
+            return redirect('users:login')
+
+        user = get_object_or_404(User, id=user_id)
+
+        # Проверяем код
+        two_fa_code = TwoFACode.objects.filter(
+            user=user,
+            code=code,
+            expires_at__gt=timezone.now()
+        ).first()
+
+        if not two_fa_code:
+            messages.error(request, 'Неверный или истёкший код. Попробуйте снова.')
+            return redirect('users:two_fa_verify')
+
+        # Код верный — выполняем вход
+        login(request, user)
+        request.session.cycle_key()
+
+        # Удаляем использованный код и данные 2FA из сессии
+        two_fa_code.delete()
+        del request.session['2fa_user_id']
+        del request.session['2fa_timestamp']
+
+        messages.success(request, f"С возвращением, {user.username}!")
+        return redirect(reverse('home'))
 
 
 def logout_view(request):
@@ -181,6 +268,13 @@ def settings_view(request):
                     messages.error(request, "Ошибка сохранения аватара.")
             else:
                 messages.error(request, f"Ошибка загрузки аватара: {avatar_form.errors}")
+        elif 'toggle_2fa' in request.POST:
+            # Вкл/выкл 2FA
+            user.is_2fa_enabled = not user.is_2fa_enabled
+            user.save()
+            status = "включена" if user.is_2fa_enabled else "отключена"
+            messages.success(request, f"Двухфакторная аутентификация {status}.")
+            return redirect('users:settings')
 
     return render(request, 'store/settings.html', {
         'form': form, 'avatar_form': avatar_form, 'user': user

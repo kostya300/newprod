@@ -9,13 +9,13 @@ urlpatterns = [
 
     path('register/', views.UserRegisterView.as_view(), name='register'),
     path('login/', views.UserLoginView.as_view(template_name='store/login.html'), name='login'),
+    path('two-fa/', views.TwoFAVerifyView.as_view(), name='two_fa_verify'),
     path('profile/', views.ProfileView.as_view(), name='profile'),
     path('profile/delete/', views.DeleteProfileView.as_view(), name='delete_profile'),
     path('notifications/', views.notifications, name='notifications'),
     path('settings/', views.settings_view, name='settings'),
     path('logout/', views.logout_view, name='logout'),
     path('verify-email/<uuid:token>/', views.verify_email, name='verify_email'),
-    # 🔐 Сброс пароля
     path('password-reset/',
          auth_views.PasswordResetView.as_view(
              template_name='registration/password_reset_form.html',

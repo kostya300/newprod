@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Подтверждение — ВИКИ{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/two_fa.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login-errors.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages-login-success.css' %}">
+{% endblock %}
+
+{% block content %}
+    <main class="two-fa-container">
+        <section class="two-fa-form">
+            <div class="two-fa-header">
+                <div class="two-fa-icon">🔐</div>
+                <h1>Двухфакторная аутентификация</h1>
+                <p>Введите 4-значный код, отправленный на вашу почту</p>
+            </div>
+
+            {% if messages %}
+                <div class="form-messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} {{ message.extra_tags|default:'' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="two-fa-form">
+                {% csrf_token %}
+
+                <div class="code-input-group">
+                    <input 
+                        type="text" 
+                        name="code" 
+                        id="code" 
+                        class="code-input"
+                        maxlength="4" 
+                        placeholder="0000"
+                        autocomplete="off"
+                        autofocus
+                        pattern="[0-9]{4}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="submit-btn two-fa-submit">Подтвердить</button>
+            </form>
+
+            <div class="two-fa-footer">
+                <p>Не получили код? <a href="#" id="resend-code" onclick="resendCode(); return false;">Отправить повторно</a></p>
+                <p class="timer" id="timer"></p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Автофокус и только цифры
+        const codeInput = document.getElementById('code');
+        codeInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        codeInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                document.querySelector('.two-fa-form').submit();
+            }
+        });
+
+        // Пересылка кода
+        let resendTimer = 60;
+        let timerInterval;
+
+        function startResendTimer() {
+            resendTimer = 60;
+            const timerEl = document.getElementById('timer');
+            const resendLink = document.getElementById('resend-code');
+            resendLink.style.pointerEvents = 'none';
+            resendLink.style.opacity = '0.5';
+            
+            timerInterval = setInterval(() => {
+                resendTimer--;
+                timerEl.textContent = `Повторная отправка через ${resendTimer} сек.`;
+                
+                if (resendTimer <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.textContent = '';
+                    resendLink.style.pointerEvents = 'auto';
+                    resendLink.style.opacity = '1';
+                }
+            }, 1000);
+        }
+
+        async function resendCode() {
+            const resendLink = document.getElementById('resend-code');
+            resendLink.style.pointerEvents = 'none';
+            
+            try {
+                const response = await fetch('{% url "users:two_fa_verify" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name="csrfmiddlewaretoken"]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: new FormData()
+                });
+                
+                if (response.ok) {
+                    alert('Код отправлен повторно!');
+                    startResendTimer();
+                }
+            } catch (error) {
+                console.error('Ошибка при повторной отправке:', error);
+            }
+        }
+
+        // Запускаем таймер при загрузке
+        document.addEventListener('DOMContentLoaded', startResendTimer);
+    </script>
+{% endblock %}

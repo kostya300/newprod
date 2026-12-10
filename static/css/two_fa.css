@@ -1,0 +1,126 @@
+/* two_fa.css — Стили для страницы 2FA */
+
+.two-fa-container {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.two-fa-form {
+    background: white;
+    border-radius: 16px;
+    padding: 3rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 450px;
+    width: 100%;
+    text-align: center;
+}
+
+.two-fa-header {
+    margin-bottom: 2rem;
+}
+
+.two-fa-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.two-fa-header h1 {
+    font-size: 1.8rem;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+}
+
+.two-fa-header p {
+    color: #718096;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.code-input-group {
+    margin: 2rem 0;
+}
+
+.code-input {
+    width: 200px;
+    height: 80px;
+    font-size: 2.5rem;
+    text-align: center;
+    border: 3px solid #e2e8f0;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #2d3748;
+    transition: all 0.3s ease;
+    letter-spacing: 1rem;
+}
+
+.code-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+}
+
+.code-input::placeholder {
+    color: #cbd5e0;
+    letter-spacing: 0.5rem;
+}
+
+.two-fa-submit {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 1rem;
+}
+
+.two-fa-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.two-fa-footer p {
+    color: #718096;
+    font-size: 0.9rem;
+    margin: 0.5rem 0;
+}
+
+.two-fa-footer a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.two-fa-footer a:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+.timer {
+    font-size: 0.85rem;
+    color: #a0aec0;
+    font-style: italic;
+}
+
+/* Адаптивность */
+@media (max-width: 480px) {
+    .two-fa-form {
+        padding: 2rem 1.5rem;
+    }
+
+    .two-fa-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .code-input {
+        width: 160px;
+        height: 70px;
+        font-size: 2rem;
+        letter-spacing: 0.8rem;
+    }
+}

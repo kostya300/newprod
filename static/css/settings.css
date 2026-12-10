@@ -349,3 +349,99 @@ input[name="avatar"] {
         padding: 10px 16px;
     }
 }
+
+/* === Двухфакторная аутентификация === */
+.two-fa-section {
+    margin-top: 32px;
+    padding: 24px;
+    background-color: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.two-fa-section h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--btn-gradient-start);
+    padding-bottom: 8px;
+    display: inline-block;
+}
+
+.two-fa-form-inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.two-fa-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+}
+
+.two-fa-icon {
+    font-size: 2rem;
+}
+
+.two-fa-text h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 4px 0;
+}
+
+.two-fa-text p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.toggle-btn {
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 100px;
+}
+
+.toggle-btn.active {
+    background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+    color: white;
+}
+
+.toggle-btn.active:hover {
+    background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+}
+
+.toggle-btn.inactive {
+    background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+    color: white;
+}
+
+.toggle-btn.inactive:hover {
+    background: linear-gradient(135deg, #2f855a 0%, #276749 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(56, 161, 105, 0.3);
+}
+
+/* === Адаптивность 2FA === */
+@media (max-width: 768px) {
+    .two-fa-form-inline {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .toggle-btn {
+        width: 100%;
+    }
+}

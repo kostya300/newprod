@@ -18,11 +18,12 @@ class User(AbstractUser):
     bonus_points = models.PositiveIntegerField(_("Бонусные баллы"), default=0)
     discount = models.DecimalField(_("Скидка (%)"), max_digits=3, decimal_places=1, default=0.0)
     is_verified = models.BooleanField(_('Email подтверждён'), default=False)
+    is_2fa_enabled = models.BooleanField(_('2FA включена'), default=False)
+
     class Meta:
         db_table = "user"
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
-
     def unread_notifications_count(self):
         return self.notifications.filter(is_read=False).count()
 
@@ -31,6 +32,24 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.username
+class TwoFACode(models.Model):
+    """Временный 2FA код для верификации после логина."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    code = models.CharField(max_length=4)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "two_fa_code"
+
+    def is_expired(self):
+        from django.utils import timezone
+        return timezone.now() >= self.expires_at
+
+    def __str__(self):
+        return f"2FA for {self.user.username} - {self.code}"
+
+
 class EmailVerificationToken(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     token = models.UUIDField(default=uuid.uuid4, unique=True)
